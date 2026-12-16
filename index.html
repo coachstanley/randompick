@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ESG 永續主題 ‧ 學生匯報順序隨機抽籤系統</title>
+  <title>明愛元朗陳震夏中學 ‧ 學生專題匯報抽籤與計時系統</title>
   <style>
     :root {
       --primary-green: #065f46;
@@ -15,6 +15,8 @@
       --text-muted: #475569;
       --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #e6f7ef 50%, #f8fafc 100%);
       --card-bg: #ffffff;
+      --warning-red: #ef4444;
+      --warning-bg: #fef2f2;
       --shadow-sm: 0 4px 6px -1px rgba(6, 95, 70, 0.05);
       --shadow-lg: 0 10px 25px -5px rgba(6, 95, 70, 0.12);
     }
@@ -33,16 +35,27 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 16px;
+      padding: 20px 16px;
+      transition: background-color 0.4s ease;
+    }
+
+    /* 最後 30 秒畫面閃動特效 */
+    @keyframes screenPulseWarning {
+      0%, 100% { background-color: rgba(239, 68, 68, 0.06); }
+      50% { background-color: rgba(239, 68, 68, 0.22); }
+    }
+
+    body.warning-flash {
+      animation: screenPulseWarning 1s infinite ease-in-out;
     }
 
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 1080px;
       margin: 0 auto;
     }
 
-    /* 頂部標題與 ESG 徽章 */
+    /* 頂部標題 */
     header {
       text-align: center;
       margin-bottom: 24px;
@@ -63,8 +76,16 @@
       margin-bottom: 12px;
     }
 
+    .school-title {
+      font-size: 1.1rem;
+      color: var(--secondary-green);
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
     header h1 {
-      font-size: 1.85rem;
+      font-size: 1.95rem;
       color: var(--primary-green);
       font-weight: 700;
       letter-spacing: -0.5px;
@@ -76,25 +97,26 @@
       color: var(--text-muted);
     }
 
-    /* 控制面板 */
-    .dashboard {
+    /* 儀表板排版 (RWD) */
+    .dashboard-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 20px;
     }
 
-    @media (min-width: 768px) {
-      .dashboard {
-        grid-template-columns: 1fr 1fr;
+    @media (min-width: 840px) {
+      .dashboard-grid {
+        grid-template-columns: 1.1fr 0.9fr;
       }
     }
 
     .card {
       background: var(--card-bg);
       border-radius: 16px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: var(--shadow-sm);
       border: 1px solid rgba(16, 185, 129, 0.2);
+      transition: all 0.3s ease;
     }
 
     .card h2 {
@@ -105,31 +127,31 @@
       gap: 8px;
       margin-bottom: 16px;
       border-bottom: 2px solid var(--light-mint);
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
 
-    /* 參數設定區 */
-    .setting-group {
+    /* 輸入表單與控制項 */
+    .input-group {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 6px;
+      margin-bottom: 14px;
     }
 
-    .setting-group label {
-      font-size: 0.9rem;
+    .input-group label {
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--text-muted);
     }
 
     .input-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
 
     input[type="number"] {
       flex: 1;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1.5px solid #cbd5e1;
       font-size: 1rem;
@@ -145,9 +167,9 @@
     .btn {
       cursor: pointer;
       border: none;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -156,54 +178,27 @@
       transition: all 0.2s ease;
     }
 
-    .btn-primary {
-      background: var(--secondary-green);
-      color: white;
-    }
+    .btn-primary { background: var(--secondary-green); color: white; }
+    .btn-primary:hover { background: var(--primary-green); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--secondary-green); color: var(--secondary-green); }
+    .btn-outline:hover { background: var(--light-mint); }
+    .btn-warning { background: #f59e0b; color: white; }
+    .btn-warning:hover { background: #d97706; }
+    .btn-danger { background: #fee2e2; color: #dc2626; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-gray { background: #f1f5f9; color: #475569; }
+    .btn-gray:hover { background: #e2e8f0; }
+    .btn-block { width: 100%; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-primary:hover {
-      background: var(--primary-green);
-      transform: translateY(-1px);
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1.5px solid var(--secondary-green);
-      color: var(--secondary-green);
-    }
-
-    .btn-outline:hover {
-      background: var(--light-mint);
-    }
-
-    .btn-danger {
-      background: #f1f5f9;
-      color: #64748b;
-    }
-
-    .btn-danger:hover {
-      background: #fee2e2;
-      color: #dc2626;
-    }
-
-    .btn-block {
-      width: 100%;
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none !important;
-    }
-
-    /* 抽籤大屏幕展示卡 */
+    /* 抽籤大字舞台 */
     .stage-card {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      min-height: 240px;
+      min-height: 200px;
       background: linear-gradient(180deg, #ffffff 0%, var(--light-mint) 100%);
     }
 
@@ -211,21 +206,18 @@
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--secondary-green);
-      text-transform: uppercase;
       letter-spacing: 1px;
-      margin-bottom: 8px;
     }
 
     .stage-display {
-      font-size: 3rem;
+      font-size: 2.8rem;
       font-weight: 800;
       color: var(--primary-green);
-      margin: 12px 0;
-      min-height: 72px;
+      margin: 10px 0;
+      min-height: 65px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.15s ease;
     }
 
     .stage-display.rolling {
@@ -234,69 +226,95 @@
     }
 
     @keyframes pulse {
-      from { transform: scale(0.96); opacity: 0.85; }
-      to { transform: scale(1.04); opacity: 1; }
+      from { transform: scale(0.96); }
+      to { transform: scale(1.04); }
     }
 
-    .action-group {
+    /* 計時模組樣式 */
+    .timer-card.warning-active {
+      border: 2px solid var(--warning-red);
+      background: var(--warning-bg);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
+    }
+
+    .timer-display {
+      font-size: 4rem;
+      font-weight: 800;
+      font-family: 'Courier New', Courier, monospace;
+      color: var(--primary-green);
+      text-align: center;
+      letter-spacing: 2px;
+      margin: 12px 0;
+      transition: color 0.2s ease;
+    }
+
+    .timer-card.warning-active .timer-display {
+      color: var(--warning-red);
+      animation: pulse 0.5s infinite alternate;
+    }
+
+    .timer-presets {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      width: 100%;
-      margin-top: 14px;
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
-    /* 結果清單表格 */
+    .timer-presets .btn {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .timer-status-hint {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* 匯報次序表格 */
     .result-section {
-      margin-top: 24px;
-    }
-
-    .table-container {
-      overflow-x: auto;
-      margin-top: 12px;
+      margin-top: 20px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       text-align: left;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     th {
       background: var(--light-mint);
       color: var(--primary-green);
       font-weight: 700;
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-bottom: 2px solid var(--border-green);
     }
 
     td {
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-bottom: 1px solid #f1f5f9;
-    }
-
-    tr:nth-child(even) td {
-      background: #fafdfc;
     }
 
     .order-badge {
       display: inline-block;
-      width: 28px;
-      height: 28px;
-      line-height: 28px;
+      width: 26px;
+      height: 26px;
+      line-height: 26px;
       text-align: center;
       border-radius: 50%;
       background: var(--secondary-green);
       color: white;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
 
     .status-badge {
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.78rem;
       font-weight: 600;
       background: #e2e8f0;
       color: var(--text-muted);
@@ -308,7 +326,7 @@
     }
 
     footer {
-      margin-top: 32px;
+      margin-top: 28px;
       text-align: center;
       font-size: 0.8rem;
       color: #94a3b8;
@@ -320,115 +338,148 @@
   <div class="container">
     <header>
       <div class="esg-badge">
-        <span>🌱</span> ESG 永續素養 ‧ 課堂評估模組
+        <span>🌱</span> ESG 綠色課堂 ‧ 專題評估模組
       </div>
-      <h1>學生專題匯報 ‧ 隨機出場抽籤系統</h1>
-      <p>公正、透明、高互動性 ‧ 支援響應式多載具操作</p>
+      <!-- 學校標題植入 -->
+      <div class="school-title">明愛元朗陳震夏中學</div>
+      <h1>學生專題匯報 ‧ 抽籤與倒數計時系統</h1>
+      <p>公正隨機順序 ‧ 實時計時提示 ‧ 離線即用音效</p>
     </header>
 
-    <div class="dashboard">
-      <!-- 參數設置與控制面板 -->
-      <div class="card">
-        <h2><span>⚙️</span> 組別設定與控制</h2>
-        
-        <div class="setting-group">
-          <label for="totalGroups">匯報組別總數：</label>
-          <div class="input-row">
-            <input type="number" id="totalGroups" value="6" min="2" max="50">
-            <button class="btn btn-primary" id="btnApply">套用組數</button>
+    <div class="dashboard-grid">
+      <!-- 左欄：抽籤控制器與即時舞台 -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="card">
+          <h2><span>🎲</span> 匯報組別隨機抽籤</h2>
+          <div class="input-group">
+            <label for="totalGroups">班級匯報組別總數：</label>
+            <div class="input-row">
+              <input type="number" id="totalGroups" value="6" min="2" max="50">
+              <button class="btn btn-primary" id="btnApply">套用組數</button>
+            </div>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+            共 <strong id="lblTotal">6</strong> 組 ｜ 待抽：<strong id="lblRemaining" style="color: var(--secondary-green);">6</strong> 組
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button class="btn btn-primary btn-block" id="btnDrawSingle" style="padding: 12px;">
+              <span>🎯</span> 現場逐組抽取 (下一順位)
+            </button>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-outline" id="btnDrawAll" style="flex: 1;">⚡ 一鍵產生全部</button>
+              <button class="btn btn-gray" id="btnResetLottery">🔄 重置名單</button>
+            </div>
           </div>
         </div>
 
-        <div style="margin: 16px 0; font-size: 0.88rem; color: var(--text-muted);">
-          當前狀態：共 <strong id="lblTotal">6</strong> 組 ｜ 剩餘未抽：<strong id="lblRemaining" style="color: var(--secondary-green);">6</strong> 組
-        </div>
-
-        <div class="action-group">
-          <button class="btn btn-primary btn-block" id="btnDrawSingle" style="padding: 14px;">
-            <span>🎲</span> 現場逐組抽取 (下一組)
-          </button>
-          <button class="btn btn-outline btn-block" id="btnDrawAll">
-            <span>⚡</span> 一鍵產生全部順序
-          </button>
-          <button class="btn btn-danger btn-block" id="btnReset">
-            <span>🔄</span> 清空並重新設定
-          </button>
+        <div class="card stage-card">
+          <div class="stage-title" id="stageSubtext">READY TO DRAW</div>
+          <div class="stage-display" id="stageDisplay">第 -- 組</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);" id="stageHint">
+            點擊上方按鈕開始抽出第 1 組匯報隊伍
+          </div>
         </div>
       </div>
 
-      <!-- 抽籤展示舞台 -->
-      <div class="card stage-card">
-        <div class="stage-title" id="stageSubtext">READY TO DRAW</div>
-        <div class="stage-display" id="stageDisplay">第 -- 組</div>
-        <div style="font-size: 0.9rem; color: var(--text-muted);" id="stageHint">
-          請點擊「現場逐組抽取」開始
+      <!-- 右欄：ESG 匯報計時控制器 -->
+      <div class="card timer-card" id="timerCard">
+        <h2><span>⏱️</span> 匯報倒數計時系統</h2>
+        
+        <div class="input-group">
+          <label for="inputMinutes">每組預設匯報時間 (分鐘)：</label>
+          <div class="input-row">
+            <input type="number" id="inputMinutes" value="5" min="1" max="60" step="1">
+            <button class="btn btn-primary" id="btnSetTime">設定時間</button>
+          </div>
+        </div>
+
+        <!-- 快速時間選擇按鈕 -->
+        <div class="timer-presets">
+          <button class="btn btn-outline" onclick="setPresetMinutes(3)">3 分鐘 (精簡)</button>
+          <button class="btn btn-outline" onclick="setPresetMinutes(5)">5 分鐘 (標準)</button>
+          <button class="btn btn-outline" onclick="setPresetMinutes(8)">8 分鐘 (深入)</button>
+        </div>
+
+        <div class="timer-display" id="timerDisplay">05:00</div>
+        <div class="timer-status-hint" id="timerStatusHint">準備就緒 ‧ 剩餘 30 秒畫面將閃爍提示</div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-primary" id="btnStartTimer" style="flex: 1.2; padding: 12px;">
+              <span>▶️</span> 開始倒數
+            </button>
+            <button class="btn btn-warning" id="btnPauseTimer" style="flex: 1;" disabled>
+              <span>⏸️</span> 暫停
+            </button>
+          </div>
+          <button class="btn btn-danger btn-block" id="btnResetTimer">
+            <span>⏹️</span> 重置當前計時器
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- 排序結果表 -->
+    <!-- 下方：匯報次序列表 -->
     <div class="card result-section">
-      <h2><span>📋</span> 匯報先後次序表</h2>
-      <div class="table-container">
+      <h2><span>📋</span> 匯報順序總表</h2>
+      <div style="overflow-x: auto;">
         <table>
           <thead>
             <tr>
-              <th style="width: 15%;">出場次序</th>
-              <th style="width: 40%;">匯報隊伍名稱</th>
-              <th style="width: 25%;">當前進度狀態</th>
-              <th style="width: 20%;">備註</th>
+              <th style="width: 15%;">出場順序</th>
+              <th style="width: 45%;">匯報小組</th>
+              <th style="width: 25%;">抽籤狀態</th>
+              <th style="width: 15%;">備註</th>
             </tr>
           </thead>
-          <tbody id="resultBody">
-            <!-- 動態生成結果 -->
-          </tbody>
+          <tbody id="resultBody"></tbody>
         </table>
       </div>
     </div>
 
+    <!-- 頁尾學校英文名標記 -->
     <footer>
-      Caritas Yuen Long Chan Chun Ha Secondary School ‧ STEAM & ESG Learning Tool
+      Caritas Yuen Long Chan Chun Ha Secondary School ‧ STEAM & ESG Assessment Hub
     </footer>
   </div>
 
   <script>
-    // 狀態資料
+    /* ========================================================
+       1. 抽籤邏輯模組
+       ======================================================== */
     let totalGroups = 6;
     let remainingPool = [];
     let orderedResults = [];
     let isRolling = false;
 
-    // DOM 元素
     const elTotalInput = document.getElementById('totalGroups');
     const elBtnApply = document.getElementById('btnApply');
     const elLblTotal = document.getElementById('lblTotal');
     const elLblRemaining = document.getElementById('lblRemaining');
     const elBtnDrawSingle = document.getElementById('btnDrawSingle');
     const elBtnDrawAll = document.getElementById('btnDrawAll');
-    const elBtnReset = document.getElementById('btnReset');
+    const elBtnResetLottery = document.getElementById('btnResetLottery');
     const elStageDisplay = document.getElementById('stageDisplay');
     const elStageSubtext = document.getElementById('stageSubtext');
     const elStageHint = document.getElementById('stageHint');
     const elResultBody = document.getElementById('resultBody');
 
-    // 初始化狀態
-    function initSystem(count) {
+    function initLottery(count) {
       totalGroups = parseInt(count, 10);
       remainingPool = [];
       orderedResults = [];
       for (let i = 1; i <= totalGroups; i++) {
         remainingPool.push(`第 ${i} 組`);
       }
-      updateUI();
+      updateLotteryUI();
       renderTable();
       elStageDisplay.textContent = '第 -- 組';
       elStageDisplay.classList.remove('rolling');
       elStageSubtext.textContent = 'READY TO DRAW';
-      elStageHint.textContent = '請點擊「現場逐組抽取」開始';
+      elStageHint.textContent = '點擊上方按鈕開始抽出第 1 組匯報隊伍';
     }
 
-    // 更新數據狀態顯示
-    function updateUI() {
+    function updateLotteryUI() {
       elLblTotal.textContent = totalGroups;
       elLblRemaining.textContent = remainingPool.length;
 
@@ -437,12 +488,11 @@
       elBtnDrawAll.disabled = isCompleted || isRolling;
 
       if (isCompleted && orderedResults.length > 0) {
-        elStageSubtext.textContent = 'COMPLETED';
-        elStageHint.textContent = '所有組別已全數抽籤完畢！';
+        elStageSubtext.textContent = 'ALL COMPLETED';
+        elStageHint.textContent = '所有組別出場次序已全數底定！';
       }
     }
 
-    // 渲染表格
     function renderTable() {
       elResultBody.innerHTML = '';
       for (let i = 1; i <= totalGroups; i++) {
@@ -452,92 +502,218 @@
         const orderTd = `<td><span class="order-badge">${i}</span></td>`;
         const groupTd = `<td><strong>${assigned ? assigned : '--'}</strong></td>`;
         const statusTd = assigned 
-          ? `<td><span class="status-badge drawn">已抽出 (順序 ${i})</span></td>`
-          : `<td><span class="status-badge">等待抽籤中</span></td>`;
-        const remarkTd = `<td><span style="color: #94a3b8; font-size: 0.85rem;">${assigned ? '準備匯報' : '-'}</span></td>`;
+          ? `<td><span class="status-badge drawn">已抽出 (順序 #${i})</span></td>`
+          : `<td><span class="status-badge">候抽中</span></td>`;
+        const remarkTd = `<td><span style="color: #94a3b8; font-size: 0.85rem;">${assigned ? '準備就緒' : '-'}</span></td>`;
 
         tr.innerHTML = orderTd + groupTd + statusTd + remarkTd;
         elResultBody.appendChild(tr);
       }
     }
 
-    // 逐組抽取 (含滾動緊張動畫)
     function drawSingle() {
       if (remainingPool.length === 0 || isRolling) return;
 
       isRolling = true;
-      updateUI();
+      updateLotteryUI();
       elStageDisplay.classList.add('rolling');
       elStageSubtext.textContent = `DRAWING FOR ORDER #${orderedResults.length + 1}`;
-      elStageHint.textContent = '抽籤進行中，隨機選取中...';
+      elStageHint.textContent = '隨機運算中，請稍候...';
 
       let rollCount = 0;
-      const maxRolls = 20; // 滾動次數
+      const maxRolls = 18;
       const interval = setInterval(() => {
-        const randomTempIndex = Math.floor(Math.random() * remainingPool.length);
-        elStageDisplay.textContent = remainingPool[randomTempIndex];
+        const randomIndex = Math.floor(Math.random() * remainingPool.length);
+        elStageDisplay.textContent = remainingPool[randomIndex];
         rollCount++;
 
         if (rollCount >= maxRolls) {
           clearInterval(interval);
-          // 確定抽選
           const finalIndex = Math.floor(Math.random() * remainingPool.length);
-          const selectedGroup = remainingPool.splice(finalIndex, 1)[0];
-          orderedResults.push(selectedGroup);
+          const selected = remainingPool.splice(finalIndex, 1)[0];
+          orderedResults.push(selected);
 
           elStageDisplay.classList.remove('rolling');
-          elStageDisplay.textContent = selectedGroup;
+          elStageDisplay.textContent = selected;
           elStageSubtext.textContent = `CONFIRMED : ORDER #${orderedResults.length}`;
-          elStageHint.textContent = `恭喜 ${selectedGroup} 確定於第 ${orderedResults.length} 位出場匯報！`;
+          elStageHint.textContent = `恭喜【${selected}】確定於第 ${orderedResults.length} 順位出場！`;
 
           isRolling = false;
-          updateUI();
+          updateLotteryUI();
           renderTable();
         }
       }, 70);
     }
 
-    // 一鍵抽完全部
     function drawAll() {
       if (remainingPool.length === 0 || isRolling) return;
-
-      // 洗牌演算法 (Fisher-Yates Shuffle)
       for (let i = remainingPool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [remainingPool[i], remainingPool[j]] = [remainingPool[j], remainingPool[i]];
       }
-
       orderedResults = orderedResults.concat(remainingPool);
       remainingPool = [];
-
       elStageDisplay.textContent = orderedResults[orderedResults.length - 1];
       elStageSubtext.textContent = 'ALL DRAWN';
-      elStageHint.textContent = '已一鍵生成全部出場序號！';
-
-      updateUI();
+      elStageHint.textContent = '已一鍵生成全部組別順位！';
+      updateLotteryUI();
       renderTable();
     }
 
-    // 事件監聽
     elBtnApply.addEventListener('click', () => {
       const val = parseInt(elTotalInput.value, 10);
-      if (val >= 2 && val <= 50) {
-        initSystem(val);
-      } else {
-        alert('請輸入 2 至 50 之間的有效組別數量。');
-      }
+      if (val >= 2 && val <= 50) initLottery(val);
+      else alert('請輸入 2 至 50 組之間的有效數值。');
     });
-
     elBtnDrawSingle.addEventListener('click', drawSingle);
     elBtnDrawAll.addEventListener('click', drawAll);
-    elBtnReset.addEventListener('click', () => {
-      if (confirm('確定要清空所有已抽出的次序並重新開始嗎？')) {
-        initSystem(elTotalInput.value);
+    elBtnResetLottery.addEventListener('click', () => {
+      if (confirm('確定重置抽籤結果？所有已抽出的次序將被清除。')) initLottery(elTotalInput.value);
+    });
+
+    /* ========================================================
+       2. 計時系統模組 (含最後30秒閃爍與叮叮叮鈴聲)
+       ======================================================== */
+    let countdownTotalSeconds = 300; // 預設 5 分鐘 (300秒)
+    let currentSeconds = 300;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    const elInputMinutes = document.getElementById('inputMinutes');
+    const elBtnSetTime = document.getElementById('btnSetTime');
+    const elTimerDisplay = document.getElementById('timerDisplay');
+    const elTimerStatusHint = document.getElementById('timerStatusHint');
+    const elBtnStartTimer = document.getElementById('btnStartTimer');
+    const elBtnPauseTimer = document.getElementById('btnPauseTimer');
+    const elBtnResetTimer = document.getElementById('btnResetTimer');
+    const elTimerCard = document.getElementById('timerCard');
+
+    // 格式化 mm:ss
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      elTimerDisplay.textContent = formatTime(currentSeconds);
+
+      // 最後 30 秒警告效果判定
+      if (currentSeconds <= 30 && currentSeconds > 0 && isTimerRunning) {
+        document.body.classList.add('warning-flash');
+        elTimerCard.classList.add('warning-active');
+        elTimerStatusHint.textContent = '⚠️ 請注意：剩餘不足 30 秒，請準備作結！';
+        elTimerStatusHint.style.color = '#dc2626';
+      } else if (currentSeconds === 0) {
+        document.body.classList.remove('warning-flash');
+        elTimerCard.classList.add('warning-active');
+        elTimerStatusHint.textContent = '🔔 時間到！請同學結束匯報並展開答辯。';
+        elTimerStatusHint.style.color = '#dc2626';
+      } else {
+        document.body.classList.remove('warning-flash');
+        elTimerCard.classList.remove('warning-active');
+        elTimerStatusHint.textContent = isTimerRunning ? '🟢 匯報進行中...' : '⏸️ 處於暫停或等待狀態';
+        elTimerStatusHint.style.color = 'var(--text-muted)';
+      }
+    }
+
+    // Web Audio API 生成原生「叮叮叮」三重鐘聲
+    function playDingChimes() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // 連續三聲清脆金屬鈴聲頻率 (1200Hz, 1400Hz, 1600Hz)
+        const chimeTimes = [0, 0.35, 0.7];
+        const frequencies = [1200, 1400, 1600];
+
+        chimeTimes.forEach((delay, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(frequencies[idx], now + delay);
+
+          // 模擬鐘琴自然漸弱衰減 (Exponential Ramp)
+          gain.gain.setValueAtTime(0.85, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.85);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + delay);
+          osc.stop(now + delay + 0.9);
+        });
+      } catch (err) {
+        console.warn('Audio playback not supported or user gesture blocked:', err);
+      }
+    }
+
+    function startTimer() {
+      if (isTimerRunning || currentSeconds <= 0) return;
+      isTimerRunning = true;
+      elBtnStartTimer.disabled = true;
+      elBtnPauseTimer.disabled = false;
+
+      timerInterval = setInterval(() => {
+        if (currentSeconds > 0) {
+          currentSeconds--;
+          updateTimerUI();
+
+          if (currentSeconds === 0) {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            elBtnStartTimer.disabled = false;
+            elBtnPauseTimer.disabled = true;
+            updateTimerUI();
+            playDingChimes(); // 觸發鈴聲
+          }
+        }
+      }, 1000);
+
+      updateTimerUI();
+    }
+
+    function pauseTimer() {
+      if (!isTimerRunning) return;
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      elBtnStartTimer.disabled = false;
+      elBtnPauseTimer.disabled = true;
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      currentSeconds = countdownTotalSeconds;
+      updateTimerUI();
+    }
+
+    function setPresetMinutes(mins) {
+      elInputMinutes.value = mins;
+      countdownTotalSeconds = mins * 60;
+      resetTimer();
+    }
+
+    elBtnSetTime.addEventListener('click', () => {
+      const mins = parseInt(elInputMinutes.value, 10);
+      if (mins >= 1 && mins <= 60) {
+        countdownTotalSeconds = mins * 60;
+        resetTimer();
+      } else {
+        alert('請輸入 1 至 60 分鐘之間的有效時間。');
       }
     });
 
-    // 啟動預設 6 組
-    initSystem(6);
+    elBtnStartTimer.addEventListener('click', startTimer);
+    elBtnPauseTimer.addEventListener('click', pauseTimer);
+    elBtnResetTimer.addEventListener('click', resetTimer);
+
+    // 系統初始化 (預設 6 組, 5 分鐘)
+    initLottery(6);
+    updateTimerUI();
   </script>
 </body>
 </html>
